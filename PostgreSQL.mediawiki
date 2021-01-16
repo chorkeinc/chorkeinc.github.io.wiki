@@ -89,6 +89,13 @@ GRANT ALL PRIVILEGES ON DATABASE chorke_init_pro TO chorke_init_pro;
 -- \q
 </source>
 
+<source lang="sql">
+-- revoke public connect from specific database after creation
+REVOKE connect ON DATABASE academia_ebis_dev FROM PUBLIC;
+-- revoke public connect for all future databases
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+</source>
+
 ==References ==
 * [https://dba.stackexchange.com/questions/17790/ PostgreSQL users can access all databases without any grants]
 * [https://medium.com/coding-blocks/creating-user-database-and-adding-access-on-postgresql-8bfcd2f4a91e Creating user, database and adding access on PostgreSQL]
