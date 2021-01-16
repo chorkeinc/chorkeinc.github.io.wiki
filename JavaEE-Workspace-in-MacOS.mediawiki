@@ -34,7 +34,7 @@ listen_addresses = '*'                 # what IP address(es) to listen on;
                                        # comma-separated list of addresses;
                                        # defaults to 'localhost'; use '*' for all
                                        # (change requires restart)
-###
+EOF
 
 vim /usr/local/var/postgres/pg_hba.conf
 << EOF
