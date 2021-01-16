@@ -114,6 +114,13 @@ export ACADEMIA_WSS="$HOME/chorke/academia"
 export ACADEMIA_LOG_PATH="$HOME/.chorke/academia/var/http/logs"
 </source>
 
+<source lang="sql">
+-- revoke public connect from specific database after creation
+REVOKE CONNECT ON DATABASE academia_ebis_dev FROM PUBLIC;
+-- revoke public connect for all future databases
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+</source>
+
 ==References==
 {|
 | valign="top" |
