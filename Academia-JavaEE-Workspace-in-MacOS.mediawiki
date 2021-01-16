@@ -1,0 +1,183 @@
+==Java==
+ sudo rm -rf /Library/Java/JavaVirtualMachines/adoptopenjdk-8.jdk/
+ sudo rm -rf /Library/Java/JavaVirtualMachines/jdk-11.0.6.jdk/
+ /usr/libexec/java_home -v1.8.0_241
+ /usr/libexec/java_home -v1.8.0
+
+ brew install java11
+ brew install maven
+ brew install ant
+
+<source lang="bash">
+export JAVA_HOME=`/usr/libexec/java_home -v1.8.0`
+</source>
+
+==PostgreSQL==
+===Install===
+<source lang="bash" highlight="8-10,12,16,26">
+brew services stop postgresql
+brew uninstall postgresql
+brew cleanup
+
+rm -rf ~/Library/LaunchAgents/homebrew.mxcl.postgresql*
+rm -rf  /usr/local/var/postgres*
+
+brew install postgres
+brew services start postgresql
+launchctl unload ~/Library/LaunchAgents/homebrew.mxcl.postgresql.plist
+launchctl load ~/Library/LaunchAgents/homebrew.mxcl.postgresql.plist
+brew services list
+
+vim /usr/local/var/postgres/postgresql.conf 
+: <<'END_COMMENT'
+listen_addresses = '*'                 # what IP address(es) to listen on;
+                                       # comma-separated list of addresses;
+                                       # defaults to 'localhost'; use '*' for all
+                                       # (change requires restart)
+END_COMMENT
+
+vim /usr/local/var/postgres/pg_hba.conf
+: <<'END_COMMENT'
+# IPv4 local connections:
+host    all             all             127.0.0.1/32            trust
+host    all             all             10.19.83.1/24           trust
+END_COMMENT
+
+createuser -s postgres
+createuser $USER
+createdb $USER
+</source>
+
+<source lang="sql">
+CREATE USER postgres SUPERUSER;
+CREATE DATABASE postgres WITH OWNER postgres;
+</source>
+
+===Create===
+<source lang="sql">
+CREATE DATABASE academia;
+CREATE USER academia WITH ENCRYPTED PASSWORD 'academia';
+GRANT ALL PRIVILEGES ON DATABASE academia TO academia;
+</source>
+
+ psql academia < academia.sql
+ psql -h db00.chorke.org -p 5432 -d academia -U academia
+ psql -h db00.chorke.org -p 5432 -d academia -U academia -W -f academia.sql
+ pg_restore -h db00.chorke.org -p 5432 -d academia -U academia academia.dump
+
+===Delete===
+<source lang="sql">
+REVOKE CONNECT ON DATABASE academia FROM public;
+SELECT pg_terminate_backend(pg_stat_activity.pid)
+FROM pg_stat_activity
+WHERE pg_stat_activity.datname in ('academia');
+</source>
+
+ ps -ef | grep postgres
+ kill -9 PID
+
+<source lang="sql">
+DROP DATABASE IF EXISTS academia;
+</source>
+
+==Redis==
+<source lang="bash">
+brew services stop redis
+brew uninstall redis
+brew cleanup
+
+rm -rf ~/Library/LaunchAgents/homebrew.mxcl.redis* 
+rm -rf  /usr/local/var/redis*
+
+brew install redis
+brew services start redis
+launchctl unload ~/Library/LaunchAgents/homebrew.mxcl.redis.plist
+launchctl load ~/Library/LaunchAgents/homebrew.mxcl.redis.plist
+vim /usr/local/etc/redis.conf
+brew services list
+</source>
+
+==Workspace==
+<source lang="bash">
+mkdir -p $HOME/chorke
+mkdir -p /opt/dev/$USER/chorke/academia
+chown $USER:$USER -R /opt/dev/$USER
+
+export ACADEMIA_WSS="$HOME/chorke/academia"
+ln -s /opt/dev/$USER/chorke/academia $ACADEMIA_WSS
+ls -lah $HOME/chorke
+vim ~/.bash_profile 
+</source>
+
+==Git SCM==
+<source lang="bash">
+ssh-keygen -t rsa -b 4096 -C "email.id@academia.chorke.org"
+: <<'END_COMMENT'
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/user/.ssh/id_rsa): /home/user/.ssh/git_academia_chorke_org_rsa
+Enter passphrase (empty for no passphrase): 
+Enter same passphrase again: 
+Your identification has been saved in /home/user/.ssh/git_academia_chorke_org_rsa
+Your public key has been saved in /home/user/.ssh/git_academia_chorke_org_rsa.pub
+The key fingerprint is:
+SHA256:TXBbBINcPcVtdVFRjs/P+jaxMFAIwr3uqdlt8tmrLVQ email.id@academia.chorke.org
+The key's randomart image is:
++---[RSA 4096]----+
+|      .oo+*++o.+@|
+|       .++ =o..o+|
+|          + .....|
+|         + . E o |
+|        S . o   o|
+|         . . o o.|
+|        . o   o =|
+|        o+.o+  +.|
+|       o..+=o+ooo|
++----[SHA256]-----+
+END_COMMENT
+ls -lah ~/.ssh/
+cat < ~/.ssh/git_academia_chorke_org_rsa.pub
+</source>
+
+<source lang="bash">
+nano ~/.ssh/config
+: <<'END_COMMENT'
+Host git.academia.chorke.org
+     HostName git.academia.chorke.org
+     PreferredAuthentications publickey
+     IdentityFile ~/.ssh/git_academia_chorke_org_rsa
+     User git
+END_COMMENT
+</source>
+
+<source lang="bash">
+git config --global user.email "email.id@academia.chorke.org"
+git config --global user.name "FULL NAME"
+ssh -vT git.academia.chorke.org
+</source>
+
+==Knowledge==
+<source lang="bash">
+#nano ~/.bashrc 
+#nano ~/.profile
+export ACADEMIA_WSS="$HOME/chorke/academia"
+export ACADEMIA_LOG_PATH="$HOME/.chorke/academia/var/http/logs"
+</source>
+
+<source lang="bash">
+ssh-keygen -p -f ~/.ssh/git_academia_chorke_org_rsa
+: <<'END_COMMENT'
+Enter old passphrase: 
+Key has comment 'email.id@academia.chorke.org'
+Enter new passphrase (empty for no passphrase): 
+Enter same passphrase again: 
+Your identification has been saved with the new passphrase.
+END_COMMENT
+</source>
+
+==References==
+* [https://stackoverflow.com/questions/15301826 psql: FATAL: role <code>postgres</code> does not exist]
+* [https://stackoverflow.com/questions/135688/ Setting environment variables on MacOS]
+* [https://gist.github.com/tomysmile/1b8a321e7c58499ef9f9441b2faa0aa8 Install & Config Redis Server in MacOS]
+* [https://stackoverflow.com/questions/26378098/ Restore dump on the remote machine]
+* [https://stackoverflow.com/questions/17449420 Postgresql unable to drop database]
+* [[PostgreSQL]]
