@@ -58,8 +58,6 @@
 {|
 | valign="top" |
  ───────────────────────────────────────────────
- Control + Option + [  » Previous Project Window
- Control + Option + ]  » Next Project Window
  Control + Option + F12» Terminal
  Option  + F4          » Close Idea Window
  Control + F4          » Close Tab Window
