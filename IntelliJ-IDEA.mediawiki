@@ -109,11 +109,6 @@ UPDATE mysql.user SET plugin = 'mysql_native_password', authentication_string = 
 
 <source lang="bash">
 #nano ~/.bashrc 
-export ACADEMIA_WSS="$HOME/chorke/academia"
-export ACADEMIA_LOG_PATH="$HOME/.chorke/academia/var/http/logs"
-</source>
-
-<source lang="bash">
 #nano ~/.profile
 export ACADEMIA_WSS="$HOME/chorke/academia"
 export ACADEMIA_LOG_PATH="$HOME/.chorke/academia/var/http/logs"
