@@ -90,6 +90,7 @@ GRANT ALL PRIVILEGES ON DATABASE chorke_init_pro TO chorke_init_pro;
 </source>
 
 ==References ==
+* [https://dba.stackexchange.com/questions/17790/ PostgreSQL users can access all databases without any grants]
 * [https://medium.com/coding-blocks/creating-user-database-and-adding-access-on-postgresql-8bfcd2f4a91e Creating user, database and adding access on PostgreSQL]
 * [https://medium.com/@RobertKhou/asp-net-core-mvc-identity-using-postgresql-database-bc52255f67c4 ASP.NET Core MVC Identity using PostgreSQL]
 * [https://popsql.com/learn-sql/postgresql/how-to-query-a-json-column-in-postgresql Query a JSON Column in PostgreSQL]
