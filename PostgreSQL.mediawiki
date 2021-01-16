@@ -1,0 +1,99 @@
+== Login to PSQL==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+psql
+# psql (9.6.8)
+# Type "help" for help.
+# 
+# postgres=#
+</source>
+
+== Login Error ==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres psql
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# /bin/createuser: /bin/createuser: cannot execute binary file
+</source>
+
+== Creating User ==
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+createuser root
+# createuser: creation of new role failed: ERROR:  role "root" already exists
+</source>
+
+== Creating DB ==
+Until creating '''root database''' it's always show error <code>could not change directory to "/root": Permission denied</code>. To overcome this error we should need to create a '''root database'''. only for avoid error while login using '''root user'''.
+<source lang="bash">
+# root@cdn.chorke.org:~ #
+su - postgres
+# Last login: Tue Jan 01 12:00:00 MYT 2013 on pts/0
+# -bash-4.2$
+createdb root
+</source>
+
+Similarly you can create a '''database''' as same as your frequently used '''OS User'''. In this case no need password to login. It will authenticated from OS. That's means you can login to your PostgreSQL user using '''OS Authentication'''.
+
+== Grant Privileges ==
+<source lang="bash">
+# postgres=#
+grant all privileges on database root to root;
+# GRANT
+
+# postgres=#
+grant all privileges on database postgres to root;
+# GRANT
+</source>
+
+== Logout PSQL ==
+<source lang="bash">
+# postgres=#
+\q
+# -bash-4.2$
+</source>
+
+==JSON Query==
+<source lang="json">
+{
+    "type": "Reseller",
+    "commission": {
+        "type": "Percentage",
+        "value": "25"
+    }
+}
+</source>
+
+<source lang="sql">
+UPDATE seller
+SET seller_properties = jsonb_set(seller_properties, '{type}', '"Retailer"')
+WHERE id = 1000;
+--
+UPDATE seller
+SET seller_properties = jsonb_set(seller_properties, '{commission, type}', '"Bonus"')
+WHERE id = 1000 AND seller_properties ->> 'type' = 'Reseller';
+</source>
+
+== Good to Know ==
+<source lang="sql">
+-- psql
+CREATE DATABASE chorke_init_pro;
+CREATE USER chorke_init_pro WITH ENCRYPTED PASSWORD 'pa55w0rd';
+GRANT ALL PRIVILEGES ON DATABASE chorke_init_pro TO chorke_init_pro;
+-- \q
+</source>
+
+==References ==
+* [https://medium.com/coding-blocks/creating-user-database-and-adding-access-on-postgresql-8bfcd2f4a91e Creating user, database and adding access on PostgreSQL]
+* [https://medium.com/@RobertKhou/asp-net-core-mvc-identity-using-postgresql-database-bc52255f67c4 ASP.NET Core MVC Identity using PostgreSQL]
+* [https://popsql.com/learn-sql/postgresql/how-to-query-a-json-column-in-postgresql Query a JSON Column in PostgreSQL]
+* [https://ivanderevianko.com/2015/04/vnext-use-postgresql-fluent-nhibernate-from-asp-net-5-dnx-on-ubuntu Fluent NHibernate with PostgreSQL]
+* [https://www.postgresql.org/docs/11/static/sql-createprocedure.html SQL Create Procedure]
+* [https://www.postgresql.org/docs/10/static/plpgsql-trigger.html PL/PgSQL Trigger]
+* [https://www.postgresql.org/docs/9.3/static/plpgsql-trigger.html PL/PgSQL Trigger]
