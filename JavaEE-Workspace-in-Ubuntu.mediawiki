@@ -172,6 +172,13 @@ Your identification has been saved with the new passphrase.
 EOF
 </source>
 
+<source lang="sql">
+-- revoke public connect from specific database after creation
+REVOKE CONNECT ON DATABASE academia_ebis_dev FROM PUBLIC;
+-- revoke public connect for all future databases
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
+</source>
+
 ==References==
 * [https://www.digitalocean.com/community/tutorials/how-to-install-and-use-postgresql-on-ubuntu-18-04  Install and Use PostgreSQL on Ubuntu 18.04]
 * [https://www.digitalocean.com/community/tutorials/how-to-install-and-secure-redis-on-ubuntu-18-04  Install and Secure Redis on Ubuntu 18.04]
