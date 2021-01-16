@@ -1,0 +1,112 @@
+<source lang="bash">
+apt install libgmp3-dev libpq-dev libapache2-mod-wsgi-py3
+</source>
+
+<source lang="bash">
+mkdir ~/environments
+apt install python3-venv
+python3 -m venv ~/environments/pgadmin4
+source ~/environments/pgadmin4/bin/activate
+</source>
+
+==Wheel==
+<source lang="bash">
+python -m pip install wheel
+python -m pip install https://ftp.postgresql.org/pub/pgadmin/pgadmin4/v4.29/pip/pgadmin4-4.29-py3-none-any.whl
+</source>
+
+==Config==
+<source lang="bash">
+mkdir /var/log/pgadmin4
+mkdir -p /var/lib/pgadmin4/{sessions,storage}
+
+chown -R pi:pi /var/lib/pgadmin4
+chown -R pi:pi /var/log/pgadmin4
+</source>
+
+<source lang="bash">
+cat <<EOF >> ~/environments/pgadmin4/lib/python3.7/site-packages/pgadmin4/config_local.py
+LOG_FILE = '/var/log/pgadmin4/pgadmin4.log'
+SQLITE_PATH = '/var/lib/pgadmin4/pgadmin4.db'
+SESSION_DB_PATH = '/var/lib/pgadmin4/sessions'
+STORAGE_DIR = '/var/lib/pgadmin4/storage'
+SERVER_MODE = True
+EOF
+</source>
+
+==Setup==
+<source lang="bash">
+python ~/environments/pgadmin4/lib/python3.7/site-packages/pgadmin4/setup.py
+<< EOF
+NOTE: Configuring authentication for SERVER mode.
+
+Enter the email address and password to use for the initial pgAdmin user account:
+
+Email address: info@shahed.biz
+Password: 
+Retype password:
+pgAdmin 4 - Application Initialisation
+EOF
+deactivate
+</source>
+
+==Apache2==
+<source lang="bash">
+chown -R www-data:www-data /var/lib/pgadmin4
+chown -R www-data:www-data /var/log/pgadmin4
+nano /etc/apache2/sites-enabled/000-default.conf
+</source>
+
+<source lang="apache" highlight="14-20" line>
+<VirtualHost *:80>
+    # The ServerName directive sets the request scheme, hostname and port that
+    # the server uses to identify itself. This is used when creating
+    # redirection URLs. In the context of virtual hosts, the ServerName
+    # specifies what hostname must appear in the request's Host: header to
+    # match this virtual host. For the default virtual host (this file) this
+    # value is not decisive as it is used as a last resort host regardless.
+    # However, you must set it for any further virtual host explicitly.
+    ServerName pi4.dev.shahed.biz
+
+    ServerAdmin admin@dev.shahed.biz
+    DocumentRoot /var/www/html
+
+    WSGIDaemonProcess pgadmin processes=1 threads=25 python-home=/home/pi/environments/pgadmin4
+    WSGIScriptAlias /pgadmin4 "/home/pi/environments/pgadmin4/lib/python3.7/site-packages/pgadmin4/pgAdmin4.wsgi"
+    <Directory "/home/pi/environments/pgadmin4/lib/python3.7/site-packages/pgadmin4/">
+        WSGIProcessGroup pgadmin
+        WSGIApplicationGroup %{GLOBAL}
+        Require all granted
+    </Directory>
+
+    # Available loglevels: trace8, ..., trace1, debug, info, notice, warn,
+    # error, crit, alert, emerg.
+    # It is also possible to configure the loglevel for particular
+    # modules, e.g.
+    #LogLevel info ssl:warn
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+    # For most configuration files from conf-available/, which are
+    # enabled or disabled at a global level, it is possible to
+    # include a line for only one particular virtual host. For example the
+    # following line enables the CGI configuration for this host only
+    # after it has been globally disabled with "a2disconf".
+    #Include conf-available/serve-cgi-bin.conf
+</VirtualHost>
+</source>
+
+<source lang="bash">
+apache2ctl -t
+systemctl status apache2
+systemctl restart apache2
+</source>
+
+==Knowledge==
+ cd /usr/share/apache2/icons/
+ unzip /home/pi/icons.zip
+
+==References==
+* [https://www.digitalocean.com/community/tutorials/how-to-install-configure-pgadmin4-server-mode Install & Configure pgAdmin 4 in Server Mode]
+* [https://www.digitalocean.com/community/tutorials/how-to-install-python-3-and-set-up-a-programming-environment-on-an-ubuntu-18-04-server Install Python 3 and Setup a Virtual Env]
